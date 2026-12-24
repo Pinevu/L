@@ -1,0 +1,18 @@
+#!name=Grammarly解锁订阅
+#!desc=Grammarly 解锁订阅：subscription + userinfo + passport 响应改写（脚本自托管）
+
+[Script]
+# 去掉 Accept-Encoding 的 zstd/br，避免 Surge 解压失败导致脚本被跳过
+Grammarly_AcceptEncoding = type=http-request,pattern=^https?://(gateway|auth|subscription)\.grammarly\.com/,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+# subscription（v1 / v2 / gateway）
+Grammarly_Subscription = type=http-response,pattern=^https?://subscription\.grammarly\.com/api/v1/subscription(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+Grammarly_SubscriptionV2 = type=http-response,pattern=^https?://subscription\.grammarly\.com/api/v2/subscription(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+Grammarly_GatewaySubscription = type=http-response,pattern=^https?://gateway\.grammarly\.com/subscription/api/v1/subscription(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+# userinfo（桌面 v5 / Web v3）
+Grammarly_UserInfo = type=http-response,pattern=^https?://auth\.grammarly\.com/auth/v5/api/userinfo(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+Grammarly_UserV3 = type=http-response,pattern=^https?://auth\.grammarly\.com/auth/v3/user(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+# passport
+Grammarly_Passport = type=http-response,pattern=^https?://gateway\.grammarly\.com/passport/api/v1/passport(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+
+[MITM]
+hostname = %APPEND% subscription.grammarly.com, auth.grammarly.com, gateway.grammarly.com

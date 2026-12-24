@@ -1,20 +1,27 @@
 /******************************
+ * Grammarly 解锁订阅（升级版）
+ *
+ * 原版脚本：yqc007 / Hausd0rff（2022-07-16）
+ * 升级依据：HaoDH/Surge_module 的 GrammarlyPremium.js
+ *           （2026-12-18 真 Pro 账号抓包，Grammarly Desktop 1.219.1.1）
+ *
+ * 覆盖接口：
+ *   1) subscription.grammarly.com/api/v1|v2/subscription
+ *      gateway.grammarly.com/subscription/api/v1/subscription
+ *      - catalog 形式：isPremium=true / isFree=false / expirationDate
+ *      - 旧的“单对象”形式：返回静态 Premium payload
+ *   2) auth.grammarly.com/auth/v5/api/userinfo（桌面）+ auth/v3/user（Web）
+ *      - 仅 Free 账号：type=Premium / free=false / plagiarismOn=true ...
+ *   3) gateway.grammarly.com/passport/api/v1/passport
+ *      - featureVisa：subscription_type=PRO / branding_set=PRO
+ *   4) http-request 阶段：去掉 Accept-Encoding 里的 zstd/br
+ *      （Surge 5.x 解压 zstd 失败会跳过脚本，强制回 gzip）
+ *
+ * 自托管：https://github.com/Pinevu/L
+ * 仅供学习交流，禁止商业用途。
+ ******************************/
 
-脚本功能：Grammarly解锁
-*******************************
-[rewrite_local]
-# > Grammarly解锁订阅
-^https?:\/\/subscription\.grammarly\.com\/api\/v1\/subscription$ url script-response-body https://raw.githubusercontent.com/yqc007/QuantumultX/master/GrammarlyPremiumCrack.js
-
-[mitm] 
-hostname = subscription.grammarly.com
-
-*******************************/
-
-var body = $response.body;
-var objc = JSON.parse(body);
-
-objc = {
+var SUBSCRIPTION = {
   "isPremium": true,
   "nextPayDate": "Oct 28, 2999 4:56:52 AM",
   "isCancelled": false,
@@ -325,7 +332,116 @@ objc = {
   "state": "DEFAULT"
 };
 
-body = JSON.stringify(objc);
-$done({ 
-    body 
-});
+(function () {
+  'use strict';
+
+  // 与真 Pro 账号（Desktop 1.219.1.1，2026-12-18 抓包）对齐的取值
+  var CONFIG = {
+    userinfoType: 'Premium',
+    passportSubscription: 'PRO',
+    brandingSet: 'PRO'
+  };
+
+  var url = ($request && $request.url) || '';
+
+  // ---------- http-request 阶段：去掉 Accept-Encoding 的 zstd / br ----------
+  // Surge 5.x 脚本解压不了 zstd，会报 "Decompress body data failed" 并跳过脚本，
+  // 这里强制让服务器回 gzip，保证 http-response 阶段能正常处理 body。
+  if (typeof $response === 'undefined') {
+    try {
+      var hs = $request.headers || {};
+      var keys = Object.keys(hs);
+      var changed = false;
+      keys.forEach(function (k) {
+        if (String(k).toLowerCase() === 'accept-encoding') {
+          var before = String(hs[k]);
+          var after = before.split(',').map(function (s) { return s.trim(); })
+            .filter(function (s) { return s && !/^(zstd|br)$/i.test(s); }).join(', ');
+          if (!after) after = 'gzip';
+          if (after !== before) { hs[k] = after; changed = true; }
+        }
+      });
+      if (changed) { $done({ headers: hs }); return; }
+    } catch (e) {}
+    $done({});
+    return;
+  }
+
+  var raw = $response && $response.body;
+  if (!raw) { $done({}); return; }
+
+  // ---------- 1) subscription：v1 / v2 + gateway 的 subscription ----------
+  var subMatch = /^https?:\/\/subscription\.grammarly\.com\/api\/(v\d+)\/subscription(?:$|\?)/.exec(url);
+  var isGatewaySub = /^https?:\/\/gateway\.grammarly\.com\/subscription\/api\/v1\/subscription(?:$|\?)/.test(url);
+
+  if (subMatch || isGatewaySub) {
+    var subJson = null;
+    try { subJson = JSON.parse(raw); } catch (e) { subJson = null; }
+    var isCatalogue = subJson && typeof subJson === 'object' && !Array.isArray(subJson) &&
+      ('plans' in subJson || 'proPlans' in subJson || 'pricingOptions' in subJson || 'countryCode' in subJson);
+
+    if (!isCatalogue) {
+      // 旧的“单对象”格式 → 直接返回 yqc007 的静态 Premium payload
+      $done({ body: JSON.stringify(SUBSCRIPTION) });
+      return;
+    }
+    if (subJson.isPremium === true) { $done({}); return; }   // 已是付费包，原样放行
+    subJson.isPremium = true;
+    if (!subJson.expirationDate) subJson.expirationDate = 'Dec 31, 2099, 12:00:00 AM';
+    if ('isFree' in subJson) subJson.isFree = false;
+    if ('isFreebie' in subJson) subJson.isFreebie = false;
+    $done({ body: JSON.stringify(subJson) });
+    return;
+  }
+
+  var json;
+  try { json = JSON.parse(raw); } catch (e) { $done({}); return; }
+
+  // ---------- 2) userinfo：auth/v5/api/userinfo（桌面）+ auth/v3/user（Web） ----------
+  if (/^https?:\/\/auth\.grammarly\.com\/auth\/(?:v5\/api\/userinfo|v3\/user)(?:$|\?)/.test(url)) {
+    var u = json;
+    var isFree = !!u && (u.free === true || /^free$/i.test(String(u.type || '')));
+    if (!isFree) { $done({}); return; }
+    u.type = CONFIG.userinfoType;
+    u.free = false;
+    u.plagiarismOn = true;
+    if (u.editorFeatures && typeof u.editorFeatures === 'object') {
+      u.editorFeatures.plagiarismDisabled = false;
+    }
+    u.institutionPlagiarismDisabled = false;
+    $done({ body: JSON.stringify(u) });
+    return;
+  }
+
+  // ---------- 3) passport：gateway.grammarly.com/passport/api/v1/passport ----------
+  if (/^https?:\/\/gateway\.grammarly\.com\/passport\/api\/v1\/passport(?:$|\?)/.test(url)) {
+    var passport = json && json.passport;
+    if (passport) {
+      var visas = Array.isArray(passport.featureVisa) ? passport.featureVisa : [];
+      var current = {};
+      visas.forEach(function (v) {
+        if (v && v.featureReference) current[v.featureReference] = v.entitlement || {};
+      });
+      var subType = current.subscription_type && String(current.subscription_type.stringValue || '');
+      var brandType = current.branding_set && String(current.branding_set.stringValue || '');
+      // 已有付费包（PRO/PREMIUM/PLUS/BUSINESS...）→ 不干预
+      if ((subType && !/^FREE$/i.test(subType)) || (brandType && !/^FREE$/i.test(brandType))) { $done({}); return; }
+
+      var setVisa = function (ref, entitlement) {
+        var found = false;
+        visas.forEach(function (v) {
+          if (v && v.featureReference === ref) { v.entitlement = entitlement; found = true; }
+        });
+        if (!found) visas.push({ featureReference: ref, entitlement: entitlement });
+      };
+      setVisa('subscription_type', { stringValue: CONFIG.passportSubscription });
+      setVisa('branding_set', { stringValue: CONFIG.brandingSet });
+      passport.featureVisa = visas;
+    }
+    $done({ body: JSON.stringify(json) });
+    return;
+  }
+
+  // 其他 URL：不动
+  $done({});
+})();
