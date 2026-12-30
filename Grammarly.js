@@ -390,8 +390,16 @@ var SUBSCRIPTION = {
     if (!subJson.expirationDate) subJson.expirationDate = 'Dec 31, 2099, 12:00:00 AM';
     if ('isFree' in subJson) subJson.isFree = false;
     if ('isFreebie' in subJson) subJson.isFreebie = false;
-    // iOS App 用到的字段（参考 2026-10 iOS 解锁脚本）
+    // iOS App 用到的字段（参考 2026-10-26 iOS 解锁脚本 k4z3x0r）
+    subJson.type = 'Premium';
+    subJson.free = false;
+    subJson.freemium = false;
+    subJson.grammarlyEdu = true;
+    subJson.plagiarismOn = true;
+    subJson.institutionProofit = true;
+    subJson.Proofit = true;
     subJson.isAppleSubscription = true;
+    if (!subJson.nextPayDate) subJson.nextPayDate = 'Oct 28, 2999 4:56:52 AM';
     if (!subJson.description) subJson.description = '1-year Grammarly Subscription';
     if (!subJson.title) subJson.title = 'Annual';
     $done({ body: JSON.stringify(subJson) });
