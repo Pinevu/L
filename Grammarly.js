@@ -390,6 +390,10 @@ var SUBSCRIPTION = {
     if (!subJson.expirationDate) subJson.expirationDate = 'Dec 31, 2099, 12:00:00 AM';
     if ('isFree' in subJson) subJson.isFree = false;
     if ('isFreebie' in subJson) subJson.isFreebie = false;
+    // iOS App 用到的字段（参考 2026-10 iOS 解锁脚本）
+    subJson.isAppleSubscription = true;
+    if (!subJson.description) subJson.description = '1-year Grammarly Subscription';
+    if (!subJson.title) subJson.title = 'Annual';
     $done({ body: JSON.stringify(subJson) });
     return;
   }
@@ -405,8 +409,16 @@ var SUBSCRIPTION = {
     u.type = CONFIG.userinfoType;
     u.free = false;
     u.plagiarismOn = true;
+    // —— 以下为 iOS App 认的字段（参考 2026-10-26 的 iOS 解锁脚本 k4z3x0r） ——
+    u.freemium = false;
+    u.grammarlyEdu = true;
+    u.institutionProofit = true;
+    u.Proofit = true;
+    u.isAppleSubscription = true;
+    u.isPremium = true;
     if (u.editorFeatures && typeof u.editorFeatures === 'object') {
       u.editorFeatures.plagiarismDisabled = false;
+      if ('proofit' in u.editorFeatures) u.editorFeatures.proofit = true;
     }
     u.institutionPlagiarismDisabled = false;
     $done({ body: JSON.stringify(u) });
