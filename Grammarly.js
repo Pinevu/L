@@ -429,6 +429,10 @@ var SUBSCRIPTION = {
       if ('proofit' in u.editorFeatures) u.editorFeatures.proofit = true;
     }
     u.institutionPlagiarismDisabled = false;
+    // groups 里的 freemium 标签（App 可能据此显示 Free）
+    if (Array.isArray(u.groups) && u.groups.indexOf('freemium') >= 0) {
+      u.groups = u.groups.filter(function (g) { return g !== 'freemium'; });
+    }
     $done({ body: JSON.stringify(u) });
     return;
   }
