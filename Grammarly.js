@@ -10,7 +10,7 @@
  *      gateway.grammarly.com/subscription/api/v1/subscription
  *      - catalog 形式：isPremium=true / isFree=false / expirationDate
  *      - 旧的“单对象”形式：返回静态 Premium payload
- *   2) auth.grammarly.com/auth/v5/api/userinfo（桌面）+ auth/v3/user（Web）
+ *   2) auth.grammarly.com/auth/v\d+/api/userinfo（v4/v5）+ auth/v\d+/user（Web v3 等）
  *      - 仅 Free 账号：type=Premium / free=false / plagiarismOn=true ...
  *   3) gateway.grammarly.com/passport/api/v1/passport
  *      - featureVisa：subscription_type=PRO / branding_set=PRO
@@ -397,8 +397,8 @@ var SUBSCRIPTION = {
   var json;
   try { json = JSON.parse(raw); } catch (e) { $done({}); return; }
 
-  // ---------- 2) userinfo：auth/v5/api/userinfo（桌面）+ auth/v3/user（Web） ----------
-  if (/^https?:\/\/auth\.grammarly\.com\/auth\/(?:v5\/api\/userinfo|v3\/user)(?:$|\?)/.test(url)) {
+  // ---------- 2) userinfo：auth/v\d+/api/userinfo（v4/v5）+ auth/v\d+/user（v3 等） ----------
+  if (/^https?:\/\/auth\.grammarly\.com\/auth\/(?:v\d+\/api\/userinfo|v\d+\/user)(?:$|\?)/.test(url)) {
     var u = json;
     var isFree = !!u && (u.free === true || /^free$/i.test(String(u.type || '')));
     if (!isFree) { $done({}); return; }

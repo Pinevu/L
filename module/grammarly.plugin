@@ -13,9 +13,9 @@ http-request ^https?://(gateway|auth|subscription)\.grammarly\.com/ script-path=
 http-response ^https?://subscription\.grammarly\.com/api/v1/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_Subscription
 http-response ^https?://subscription\.grammarly\.com/api/v2/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_SubscriptionV2
 http-response ^https?://gateway\.grammarly\.com/subscription/api/v1/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_GatewaySubscription
-# userinfo（桌面 v5 / Web v3）
-http-response ^https?://auth\.grammarly\.com/auth/v5/api/userinfo(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_UserInfo
-http-response ^https?://auth\.grammarly\.com/auth/v3/user(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_UserV3
+# userinfo（api/v4、v5 … / user v3 …）
+http-response ^https?://auth\.grammarly\.com/auth/v\d+/api/userinfo(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_UserInfo
+http-response ^https?://auth\.grammarly\.com/auth/v\d+/user(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_UserV3
 # passport
 http-response ^https?://gateway\.grammarly\.com/passport/api/v1/passport(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_Passport
 

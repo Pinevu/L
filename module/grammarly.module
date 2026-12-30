@@ -8,9 +8,9 @@ Grammarly_AcceptEncoding = type=http-request,pattern=^https?://(gateway|auth|sub
 Grammarly_Subscription = type=http-response,pattern=^https?://subscription\.grammarly\.com/api/v1/subscription(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
 Grammarly_SubscriptionV2 = type=http-response,pattern=^https?://subscription\.grammarly\.com/api/v2/subscription(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
 Grammarly_GatewaySubscription = type=http-response,pattern=^https?://gateway\.grammarly\.com/subscription/api/v1/subscription(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
-# userinfo（桌面 v5 / Web v3）
-Grammarly_UserInfo = type=http-response,pattern=^https?://auth\.grammarly\.com/auth/v5/api/userinfo(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
-Grammarly_UserV3 = type=http-response,pattern=^https?://auth\.grammarly\.com/auth/v3/user(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+# userinfo（api/v4、v5 … / user v3 …）
+Grammarly_UserInfo = type=http-response,pattern=^https?://auth\.grammarly\.com/auth/v\d+/api/userinfo(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
+Grammarly_UserV3 = type=http-response,pattern=^https?://auth\.grammarly\.com/auth/v\d+/user(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
 # passport
 Grammarly_Passport = type=http-response,pattern=^https?://gateway\.grammarly\.com/passport/api/v1/passport(\?.*)?$,requires-body=1,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js
 
