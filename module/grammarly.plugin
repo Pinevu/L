@@ -8,16 +8,16 @@
 
 [Script]
 # 去掉 Accept-Encoding 的 zstd/br，避免 Surge 解压失败导致脚本被跳过
-http-request ^https?://(gateway|auth|subscription)\.grammarly\.com/ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,tag=Grammarly_AcceptEncoding
+http-request ^https?://(gateway|auth|subscription)\.grammarly\.com/ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,tag=Grammarly_AcceptEncoding
 # subscription（v1 / v2 / gateway）
-http-response ^https?://subscription\.grammarly\.com/api/v1/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_Subscription
-http-response ^https?://subscription\.grammarly\.com/api/v2/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_SubscriptionV2
-http-response ^https?://gateway\.grammarly\.com/subscription/api/v1/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_GatewaySubscription
+http-response ^https?://subscription\.grammarly\.com/api/v1/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,requires-body=true,timeout=60,tag=Grammarly_Subscription
+http-response ^https?://subscription\.grammarly\.com/api/v2/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,requires-body=true,timeout=60,tag=Grammarly_SubscriptionV2
+http-response ^https?://gateway\.grammarly\.com/subscription/api/v1/subscription(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,requires-body=true,timeout=60,tag=Grammarly_GatewaySubscription
 # userinfo（api/v4、v5 … / user v3 …）
-http-response ^https?://auth\.grammarly\.com/auth/v\d+/api/userinfo(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_UserInfo
-http-response ^https?://auth\.grammarly\.com/auth/v\d+/user(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_UserV3
+http-response ^https?://auth\.grammarly\.com/auth/v\d+/api/userinfo(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,requires-body=true,timeout=60,tag=Grammarly_UserInfo
+http-response ^https?://auth\.grammarly\.com/auth/v\d+/user(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,requires-body=true,timeout=60,tag=Grammarly_UserV3
 # passport
-http-response ^https?://gateway\.grammarly\.com/passport/api/v1/passport(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js,requires-body=true,timeout=60,tag=Grammarly_Passport
+http-response ^https?://gateway\.grammarly\.com/passport/api/v1/passport(\?.*)?$ script-path=https://raw.githubusercontent.com/Pinevu/L/refs/heads/main/Grammarly.js?v=20261230,requires-body=true,timeout=60,tag=Grammarly_Passport
 
 [MitM]
 hostname = subscription.grammarly.com, auth.grammarly.com, gateway.grammarly.com
